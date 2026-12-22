@@ -1,0 +1,6 @@
+* text=auto
+*.ps1 text eol=crlf
+# FFmpeg exactly as released: its configure script and makefiles need LF line
+# endings, which a Windows checkout would otherwise turn into CRLF.
+hwdec/third_party/ffmpeg/** -text
+*.h264 binary

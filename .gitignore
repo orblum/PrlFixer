@@ -1,0 +1,26 @@
+# build output
+out/
+hwdec/out/
+shaderfix/out/
+# fetched by setup.ps1
+deps/
+
+# local development only: tests, diagnostic build, investigation tools (not published)
+CLAUDE.md
+scripts/build_dev.ps1
+installer/test.cpp
+hwdec/test/
+hwdec/testdata/
+hwdec/verify.ps1
+shaderfix/test/
+shaderfix/tools/
+shaderfix/helper/
+shaderfix/install.ps1
+shaderfix/uninstall.ps1
+shaderfix/src/shfix.cpp
+shaderfix/src/lodpatch.h
+shaderfix/src/resrec.h
+shaderfix/src/rtrec.h
+shaderfix/src/cbrec.h
+shaderfix/src/shdump.h
+shaderfix/src/waitprobe.h

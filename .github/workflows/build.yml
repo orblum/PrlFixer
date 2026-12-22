@@ -1,0 +1,51 @@
+# PrlFixer: builds the whole project on a clean Windows machine.
+# Every push / pull request: out/release (installer + license notices) as a workflow artifact.
+# A tag v*: also a GitHub release with those files attached.
+name: PrlFixer build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # for the release
+
+jobs:
+  build:
+    runs-on: windows-latest   # x64 machine; ARM64EC and ARM64 are cross-compiled
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: msys2/setup-msys2@v2   # bash + make for FFmpeg's configure
+        id: msys2
+        with:
+          msystem: MSYS
+          update: false
+          install: make diffutils
+
+      - uses: actions/cache@v4       # the WDK / SDK packages (about 270 MB)
+        with:
+          path: deps/download
+          key: nuget-${{ hashFiles('scripts/setup.ps1') }}
+
+      - name: Setup
+        run: ./scripts/setup.ps1 -Msys "${{ steps.msys2.outputs.msys2-location }}"
+
+      - name: Build
+        run: ./scripts/build.ps1 -Msys "${{ steps.msys2.outputs.msys2-location }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrlFixer
+          path: out/release/
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" out/release/PrlFixer-setup.exe out/release/THIRD_PARTY_NOTICES.md out/release/COPYING.LGPLv2.1 --generate-notes
