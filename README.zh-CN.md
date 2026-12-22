@@ -4,7 +4,7 @@
 
 [English](README.md) | 简体中文
 
-现在，你可以在 Parallels 虚拟机中运行原神和云原神。
+### 现在，你可以在 Parallels 虚拟机中运行原神和云原神。
 
 ![原神在 Parallels 虚拟机中运行](docs/local.png)
 
@@ -27,7 +27,7 @@
 > 本项目不保证游戏账号的安全，由此产生的风险由使用者自行承担。
 
 > [!NOTE]
-> 非官方项目，与 HoYoverse（米哈游）和 Parallels 无关，也未获得它们的认可。“原神 / Genshin Impact”和“Parallels”是各自所有者的商标，本文仅用于指明本项目的适用对象。
+> 非官方项目，与 HoYoverse（米哈游）和 Parallels 无关。“原神 / Genshin Impact”和“Parallels”是各自所有者的商标，本文仅用于指明本项目的适用对象。
 
 ## 组成
 

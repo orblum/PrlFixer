@@ -4,7 +4,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-You can now run Genshin Impact and Genshin Impact Cloud in a Parallels virtual machine.
+### You can now run Genshin Impact and Genshin Impact Cloud in a Parallels virtual machine.
 
 ![Genshin Impact running in a Parallels virtual machine](docs/local.png)
 
@@ -27,7 +27,7 @@ The project places a user-mode display driver (UMD) proxy layer between the D3D 
 > The project does not guarantee the safety of game accounts; any risk is borne by the user.
 
 > [!NOTE]
-> Unofficial project, not affiliated with or endorsed by HoYoverse (miHoYo) or Parallels. "Genshin Impact" and "Parallels" are trademarks of their respective owners and are used here only to identify what this project works with.
+> Unofficial project, not affiliated with HoYoverse (miHoYo) or Parallels. "Genshin Impact" and "Parallels" are trademarks of their respective owners and are used here only to identify what this project works with.
 
 ## Components
 
