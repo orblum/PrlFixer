@@ -12,12 +12,12 @@ English | [简体中文](README.zh-CN.md)
 
 ![Genshin Impact Cloud running in a Parallels virtual machine](docs/cloud.png)
 
-<sub>▲ Genshin Impact Cloud (global version), running in the cloud.</sub>
+<sub>▲ Genshin Impact Cloud, running in the cloud.</sub>
 
 This project fixes the following problems of Genshin Impact in a Parallels Windows 11 (ARM) virtual machine on an Apple silicon Mac:
 
 - Local game: neon-colored spots appear, and trees and rocks are missing.
-- Cloud game (global client): the virtual graphics adapter provides no video decoder, so the client does not start.
+- Cloud game: the virtual graphics adapter provides no video decoder, so the client does not start.
 
 The project places a user-mode display driver (UMD) proxy layer between the D3D runtime and the Parallels graphics driver. It does not modify the files of the game or of the Parallels driver, and does not inject code into the game process, to reduce the risk of account issues.
 
@@ -47,6 +47,8 @@ The D3D10/11 user-mode driver entry of the Parallels graphics adapter is registe
 | `GenshinImpact.exe`, `YuanShen.exe` | D3D11 runtime → `PrlFixer.dll` (shader and resource fixes) → `prl_umdd10x64.dll` |
 | `Genshin Impact Cloud.exe` | D3D11 runtime → `PrlFixer.dll` → `PrlFixerDecoder.dll` (H.264 decoder) → `prl_umdd10x64.dll` |
 | Other processes | D3D11 runtime → `PrlFixer.dll` → `prl_umdd10x64.dll` |
+
+Only the global clients (`GenshinImpact.exe`, `Genshin Impact Cloud.exe`) have been tested so far.
 
 `PrlFixer.dll` reads the configuration file `C:\ProgramData\PrlFixer\fix.txt` when the game starts; individual fixes can be turned off in this file.
 

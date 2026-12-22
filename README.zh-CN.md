@@ -12,12 +12,12 @@
 
 ![云原神在 Parallels 虚拟机中运行](docs/cloud.png)
 
-<sub>▲ 云原神（国际服）：云端运行。</sub>
+<sub>▲ 云原神：云端运行。</sub>
 
 本项目解决了原神在 Apple 芯片 Mac 的 Parallels Windows 11（ARM）虚拟机中的以下问题：
 
 - 本地游戏：画面出现霓虹色光斑，树木和岩石缺失。
-- 云游戏（国际服客户端）：虚拟显卡不提供视频解码功能，客户端无法启动。
+- 云游戏：虚拟显卡不提供视频解码功能，客户端无法启动。
 
 本项目在 D3D 运行时与 Parallels 显卡驱动之间设置用户态显示驱动（UMD）代理层，不修改游戏及 Parallels 驱动的文件，也不向游戏进程注入代码，以降低触发账号异常的风险。
 
@@ -47,6 +47,8 @@ Parallels 显卡的 D3D10/11 用户态驱动项登记为 `PrlFixer.dll`，由其
 | `GenshinImpact.exe`、`YuanShen.exe` | D3D11 运行时 → `PrlFixer.dll`（着色器与资源修正）→ `prl_umdd10x64.dll` |
 | `Genshin Impact Cloud.exe` | D3D11 运行时 → `PrlFixer.dll` → `PrlFixerDecoder.dll`（H.264 解码器）→ `prl_umdd10x64.dll` |
 | 其他进程 | D3D11 运行时 → `PrlFixer.dll` → `prl_umdd10x64.dll` |
+
+目前仅测试了国际服客户端（`GenshinImpact.exe`、`Genshin Impact Cloud.exe`）。
 
 `PrlFixer.dll` 在游戏启动时读取配置文件 `C:\ProgramData\PrlFixer\fix.txt`，可通过该文件停用单项修正。
 
