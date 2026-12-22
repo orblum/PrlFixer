@@ -19,10 +19,10 @@
 - 本地游戏：画面出现霓虹色光斑，树木和岩石缺失。
 - 云游戏：虚拟显卡不提供视频解码功能，客户端无法启动。
 
-本项目在 D3D 运行时与 Parallels 显卡驱动之间设置用户态显示驱动（UMD）代理层，不修改游戏及 Parallels 驱动的文件，也不向游戏进程注入代码，以降低触发账号异常的风险。
+本项目在 D3D 运行时与 Parallels 显卡驱动之间加入一个代理 DLL，不修改游戏及 Parallels 的文件，也不向游戏进程注入代码，以降低触发账号异常的风险。
 
 > [!WARNING]
-> **实验性项目**：仅在 Parallels Desktop 17（Parallels Tools 17.1.7）上完成测试。本项目会修改系统的显卡驱动登记，建议先在新建的虚拟机中使用，以免影响现有系统。
+> **实验性项目**：仅在 Parallels Desktop 17（Parallels Tools 17.1.7）上完成测试。本项目会修改显卡在注册表中登记的 DLL，建议先在新建的虚拟机中使用，以免影响现有系统。
 >
 > 本项目不保证游戏账号的安全，由此产生的风险由使用者自行承担。
 
@@ -33,22 +33,21 @@
 
 | 目录 | 产物 | 作用 |
 |---|---|---|
-| `shaderfix/` | `PrlFixer.dll` | 修正本地游戏的渲染问题，并按进程选择下一层驱动 |
-| `hwdec/` | `PrlFixerDecoder.dll` | 为云游戏提供 H.264 解码器，由内置的 FFmpeg 在 CPU 上完成解码 |
+| `shaderfix/` | `PrlFixer.dll` | 修正本地游戏的渲染问题，并按进程选择下一层 DLL |
+| `hwdec/` | `PrlFixerDecoder.dll` | 为云游戏提供 H.264 解码器（国际服走 D3D11，国服走 D3D9 DXVA2），由内置的 FFmpeg 在 CPU 上完成解码 |
 | `installer/` | `PrlFixer-setup.exe` | 安装上述两个 DLL，并支持回滚 |
 | `scripts/` | — | 编译脚本 |
 
 ## 工作方式
 
-Parallels 显卡的 D3D10/11 用户态驱动项登记为 `PrlFixer.dll`，由其根据进程的可执行文件名选择下一层驱动：
+安装器把 D3D9、D3D10 和 D3D11 的 UMD（用户态显示驱动）指向 `PrlFixer.dll`，从而给 Parallels 的 UMD 加上一层代理，不涉及修改 Windows 系统的 DLL。各进程的调用链如下（由 `PrlFixer.dll` 按可执行文件名区分）：
 
 | 进程 | 调用链 |
 |---|---|
 | `GenshinImpact.exe`、`YuanShen.exe` | D3D11 运行时 → `PrlFixer.dll`（着色器与资源修正）→ `prl_umdd10x64.dll` |
-| `Genshin Impact Cloud.exe` | D3D11 运行时 → `PrlFixer.dll` → `PrlFixerDecoder.dll`（H.264 解码器）→ `prl_umdd10x64.dll` |
-| 其他进程 | D3D11 运行时 → `PrlFixer.dll` → `prl_umdd10x64.dll` |
-
-目前仅测试了国际服客户端（`GenshinImpact.exe`、`Genshin Impact Cloud.exe`）。
+| `Genshin Impact Cloud.exe`（国际服云原神） | D3D11 运行时 → `PrlFixer.dll` → `PrlFixerDecoder.dll`（H.264 解码器）→ `prl_umdd10x64.dll` |
+| `Genshin Impact Cloud Game.exe`（国服云原神） | D3D9 运行时 → `PrlFixer.dll` → `PrlFixerDecoder.dll`（DXVA2 H.264 解码器）→ `prl_umddx64.dll` |
+| 其他进程 | D3D10、D3D11 运行时 → `PrlFixer.dll` → `prl_umdd10x64.dll`<br>D3D9 运行时 → `PrlFixer.dll` → `prl_umddx64.dll` |
 
 `PrlFixer.dll` 在游戏启动时读取配置文件 `C:\ProgramData\PrlFixer\fix.txt`，可通过该文件停用单项修正。
 
@@ -60,13 +59,13 @@ Parallels 显卡的 D3D10/11 用户态驱动项登记为 `PrlFixer.dll`，由其
 
 | 命令 | 作用 |
 |---|---|
-| `install` | 安装两个 DLL 并登记为显卡驱动；安装前保存当前状态 |
+| `install` | 安装两个 DLL 并登记到显卡；安装前保存当前状态 |
 | `rollback` | 恢复到首次 `install` 之前的状态，即卸载（重复安装或升级不会改变回滚点） |
 | `status` | 显示当前状态 |
 
-首次安装与卸载在重启 Windows 后生效；升级后重新启动游戏即可生效。Parallels Tools 升级后，若 `status` 显示的驱动项不再是 `PrlFixer.dll`，请重新执行 `install`。
+首次安装与卸载在重启 Windows 后生效；升级后重新启动游戏即可生效。Parallels Tools 升级后，若 `status` 显示登记的 DLL 不再是 `PrlFixer.dll`，请重新执行 `install`。
 
-安装器仅改动本项目的两个 DLL 及显卡驱动项。原先登记的其他驱动层将被替换（其文件保留），并在回滚时恢复。
+安装器仅改动本项目的两个 DLL 及显卡登记的 DLL 名称。原先登记的其他 DLL 将被替换（其文件保留），并在回滚时恢复。
 
 ## 编译
 

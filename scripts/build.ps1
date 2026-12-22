@@ -13,7 +13,7 @@ $out = Join-Path $RepoRoot 'hwdec\out'
 New-Item -ItemType Directory -Force $out | Out-Null
 $ff = Join-Path $out 'ffmpeg-arm64ec\install'
 if (-not (Test-Path "$ff\lib\libavcodec.a")) { & (Join-Path $PSScriptRoot 'build_ffmpeg.ps1') -Msys $Msys }
-Invoke-Vc arm64 "cl $cl /arm64EC $inc /I`"$ff\include`" /LD `"$src\umd_proxy.cpp`" `"$src\sw_decoder.cpp`" /Fo`"$out\\`" /Fe`"$out\PrlFixerDecoder.dll`" /link /MACHINE:ARM64EC /DEF:`"$src\PrlFixerDecoder.def`" user32.lib bcrypt.lib `"$ff\lib\libavcodec.a`" `"$ff\lib\libavutil.a`""
+Invoke-Vc arm64 "cl $cl /arm64EC $inc /I`"$ff\include`" /LD `"$src\umd_proxy.cpp`" `"$src\umd9_proxy.cpp`" `"$src\sw_decoder.cpp`" /Fo`"$out\\`" /Fe`"$out\PrlFixerDecoder.dll`" /link /MACHINE:ARM64EC /DEF:`"$src\PrlFixerDecoder.def`" user32.lib bcrypt.lib `"$ff\lib\libavcodec.a`" `"$ff\lib\libavutil.a`""
 $decoder = "$out\PrlFixerDecoder.dll"
 
 # PrlFixer.dll (ARM64EC).

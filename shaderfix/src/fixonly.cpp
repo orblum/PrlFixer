@@ -3,6 +3,7 @@
 //   GenshinImpact.exe / YuanShen.exe   runtime -> this (fixes)  -> prl_umdd10x64.dll
 //   Genshin Impact Cloud.exe           runtime -> this          -> PrlFixerDecoder.dll -> prl_umdd10x64.dll
 //   any other program                  runtime -> this          -> prl_umdd10x64.dll
+// D3D9 (DXVA2 for the China client): see d3d9route.h.
 //
 // Fixes, all on. A line "-<name>" in C:\ProgramData\PrlFixer\fix.txt (admin-only, read once at startup) turns one off:
 //   f16clamp  f32tof16 on Parallels turns values beyond the half range into +-INF; D3D clamps to +-65504.
@@ -360,4 +361,5 @@ static HRESULT Open(D3D10DDIARG_OPENADAPTER* a, PFND3D10DDI_OPENADAPTER next) {
 }
 extern "C" HRESULT APIENTRY OpenAdapter10(D3D10DDIARG_OPENADAPTER* a) { InitOnceExecuteOnce(&g_loadOnce, Init, NULL, NULL); return Open(a, g_nextOpen10); }
 extern "C" HRESULT APIENTRY OpenAdapter10_2(D3D10DDIARG_OPENADAPTER* a) { InitOnceExecuteOnce(&g_loadOnce, Init, NULL, NULL); return Open(a, g_nextOpen10_2); }
+#include "d3d9route.h"   // D3D9 entry point: forwards only
 BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID) { if (reason == DLL_PROCESS_ATTACH) DisableThreadLibraryCalls(h); return TRUE; }

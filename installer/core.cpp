@@ -7,6 +7,7 @@
 namespace inst {
 
 static const wchar_t kReal[] = L"prl_umdd10x64.dll";    // Parallels D3D10/11 driver, loaded by our layer
+static const wchar_t kReal9[] = L"prl_umddx64.dll";     // Parallels D3D9 driver, loaded by our layer
 static const wchar_t kValue[] = L"UserModeDriverNameX64";
 static const wchar_t kDesc[] = L"Parallels Display Adapter";
 static const char kFixText[] = "# all fixes on; one line \"-<name>\" turns a fix off (f16clamp cbfix cbwin twinprobe bufwrap)\r\n";
@@ -163,7 +164,7 @@ static bool WriteMulti(const Target& t, const std::wstring& sub, const std::vect
     return r == ERROR_SUCCESS;
 }
 
-// The value lists the D3D9, D3D10 and D3D11 drivers; entry 0 (D3D9) is never changed.
+// The value lists the D3D9, D3D10 and D3D11 drivers; every entry is set to our layer.
 struct Adapter { std::wstring sub; std::vector<std::wstring> value; };
 
 static std::vector<Adapter> FindAdapters(const Target& t) {
@@ -212,13 +213,13 @@ static bool MakeDir(const std::wstring& d, const Log& log) {
 }
 
 // ---------------------------------------------------------------- in use until restart
-// The kernel reads the registration when the display adapter starts, so the D3D10/11
+// The kernel reads the registration when the display adapter starts, so the D3D9/10/11
 // drivers registered now stay loaded until Windows restarts, and when one of them is
 // ours, so are our other files (the layer loads the decoder).
 static std::vector<std::wstring> InUse(const std::vector<Adapter>& registered, const std::vector<std::wstring>& ours) {
     std::vector<std::wstring> v;
     for (auto& a : registered)
-        for (size_t i = 1; i < a.value.size(); ++i) v.push_back(a.value[i]);
+        for (size_t i = 0; i < a.value.size(); ++i) v.push_back(a.value[i]);
     for (auto& name : ours)
         if (Has(v, name)) { v.insert(v.end(), ours.begin(), ours.end()); break; }
     return v;
@@ -303,7 +304,7 @@ static bool SaveState(const Target& t, const std::vector<Payload>& dlls, const s
         const KeyRec* rec = nullptr;
         for (auto& k : old.keys) if (k.sub == a.sub) rec = &k;
         bool registersOurs = false;
-        for (size_t i = 1; i < a.value.size(); ++i) if (Has(ours, a.value[i])) registersOurs = true;
+        for (size_t i = 0; i < a.value.size(); ++i) if (Has(ours, a.value[i])) registersOurs = true;
         s += L"key " + a.sub + L" " + Join(rec && registersOurs ? rec->value : a.value) + L"\n";
     }
     if (!WriteAtomic(StateFile(t), s.data(), s.size() * sizeof(wchar_t))) { log(L"cannot write " + StateFile(t)); return false; }
@@ -322,7 +323,8 @@ bool Install(const Target& t, const std::vector<Payload>& dlls, const Log& log, 
 
     const std::vector<Adapter> ads = FindAdapters(t);
     if (ads.empty()) { log(L"no Parallels display adapter found: nothing changed"); return false; }
-    if (!Exists(t.systemDir + L"\\" + kReal)) { log(std::wstring(kReal) + L" not found in " + t.systemDir + L" (Parallels Tools missing?): nothing changed"); return false; }
+    for (const wchar_t* real : { kReal, kReal9 })
+        if (!Exists(t.systemDir + L"\\" + real)) { log(std::wstring(real) + L" not found in " + t.systemDir + L" (Parallels Tools missing?): nothing changed"); return false; }
     for (auto& a : ads)
         if (a.value.size() < 2) { log(L"adapter " + a.sub + L": no D3D10/11 driver registered (" + Join(a.value) + L"): nothing changed"); return false; }
 
@@ -340,9 +342,9 @@ bool Install(const Target& t, const std::vector<Payload>& dlls, const Log& log, 
     for (auto& a : ads) {
         log(L"adapter " + a.sub + L": " + Join(a.value));
         std::vector<std::wstring> v = a.value, replaced;
-        for (size_t i = 1; i < v.size(); ++i) {
+        for (size_t i = 0; i < v.size(); ++i) {
             if (Same(v[i], layer)) continue;
-            if (!Same(v[i], kReal) && !Has(replaced, v[i])) {   // another program's layer, or an earlier version of this one
+            if (!Same(v[i], kReal) && !Same(v[i], kReal9) && !Has(replaced, v[i])) {   // another program's layer, or an earlier version of this one
                 replaced.push_back(v[i]);
                 log(L"  replaces " + v[i] + L": no longer used (its file is left as is; rollback registers it again)");
             }
@@ -433,7 +435,7 @@ void Status(const Target& t, const std::vector<std::wstring>& files, const Log& 
 bool Registered(const Target& t, const std::wstring& layer) {
     const std::vector<Adapter> ads = FindAdapters(t);
     for (auto& a : ads)
-        for (size_t i = 1; i < a.value.size(); ++i)
+        for (size_t i = 0; i < a.value.size(); ++i)
             if (!Same(a.value[i], layer)) return false;
     return !ads.empty();
 }
