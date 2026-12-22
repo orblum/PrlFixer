@@ -61,7 +61,7 @@ Parallels 显卡的 D3D10/11 用户态驱动项登记为 `PrlFixer.dll`，由其
 | 命令 | 作用 |
 |---|---|
 | `install` | 安装两个 DLL 并登记为显卡驱动；安装前保存当前状态 |
-| `rollback` | 恢复到最近一次 `install` 之前的状态（首次安装后执行即卸载） |
+| `rollback` | 恢复到首次 `install` 之前的状态，即卸载（重复安装或升级不会改变回滚点） |
 | `status` | 显示当前状态 |
 
 首次安装与卸载在重启 Windows 后生效；升级后重新启动游戏即可生效。Parallels Tools 升级后，若 `status` 显示的驱动项不再是 `PrlFixer.dll`，请重新执行 `install`。

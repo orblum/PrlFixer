@@ -61,7 +61,7 @@ The following commands can also be used in an administrator terminal; they print
 | Command | Purpose |
 |---|---|
 | `install` | Installs the two DLLs and registers them as the display driver; saves the current state first |
-| `rollback` | Restores the state from before the last `install` (after the first install, this uninstalls) |
+| `rollback` | Restores the state from before the first `install`, i.e. uninstalls (installing again or upgrading does not move this point) |
 | `status` | Shows the current state |
 
 The first install and uninstall take effect after Windows restarts; an upgrade takes effect when the game is started again. After Parallels Tools is upgraded, run `install` again if `status` shows that the driver entry is no longer `PrlFixer.dll`.

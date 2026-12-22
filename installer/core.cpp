@@ -244,31 +244,72 @@ static void LogWhenActive(bool registrationChanged, const Log& log) {
 // ---------------------------------------------------------------- state
 // state.txt (UTF-16), one record per line:
 //   file <name> present|absent     <name>.bak holds the previous copy if present
-//   config created|existed         whether this install created fix.txt
+//   config created|existed         whether the first install created fix.txt
 //   key <subkey> <a|b|c>           previous UserModeDriverNameX64 of an adapter
 static std::wstring StateFile(const Target& t) { return t.stateDir + L"\\state.txt"; }
 static std::wstring Backup(const Target& t, const std::wstring& name) { return t.stateDir + L"\\" + name + L".bak"; }
 static std::wstring ConfigFile(const Target& t) { return t.configDir + L"\\fix.txt"; }
 
-static bool SaveState(const Target& t, const std::vector<Payload>& dlls, const std::vector<Adapter>& ads, const Log& log) {
+struct FileRec { std::wstring name; bool present; };
+struct KeyRec { std::wstring sub; std::vector<std::wstring> value; };
+struct State { std::vector<FileRec> files; std::vector<KeyRec> keys; bool configCreated = false; };
+
+static bool LoadState(const Target& t, State& st) {
+    std::vector<unsigned char> raw;
+    if (!ReadFileAll(StateFile(t), raw)) return false;
+    const std::wstring s((const wchar_t*)raw.data(), raw.size() / sizeof(wchar_t));
+    for (size_t a = 0; a < s.size();) {
+        size_t b = s.find(L'\n', a);
+        if (b == std::wstring::npos) b = s.size();
+        const std::wstring line = s.substr(a, b - a);
+        a = b + 1;
+        if (line == L"config created") { st.configCreated = true; continue; }
+        const size_t sp1 = line.find(L' '), sp2 = sp1 == std::wstring::npos ? sp1 : line.find(L' ', sp1 + 1);
+        if (sp2 == std::wstring::npos) continue;
+        const std::wstring kind = line.substr(0, sp1), name = line.substr(sp1 + 1, sp2 - sp1 - 1), rest = line.substr(sp2 + 1);
+        if (kind == L"file") st.files.push_back({ name, rest == L"present" });
+        else if (kind == L"key") st.keys.push_back({ name, Split(rest) });
+    }
+    return true;
+}
+
+// Records the state to return to on rollback. When an earlier install's state exists, its
+// records are kept (installing again, or upgrading, must not make the installed version
+// the state to return to); only an adapter that no longer registers our layer (Parallels
+// Tools rewrote it) gets its current value recorded. *kept: an earlier state was reused.
+static bool SaveState(const Target& t, const std::vector<Payload>& dlls, const std::vector<Adapter>& ads, const Log& log, bool* kept) {
     if (!MakeDir(t.stateDir, log)) return false;
+    State old;
+    const bool have = LoadState(t, old);
+    std::vector<std::wstring> ours;
+    for (auto& d : dlls) ours.push_back(d.name);
     std::wstring s;
     for (auto& d : dlls) {
+        const FileRec* rec = nullptr;
+        for (auto& f : old.files) if (Same(f.name, d.name)) rec = &f;
+        if (rec) { s += L"file " + d.name + (rec->present ? L" present\n" : L" absent\n"); continue; }
         const std::wstring p = t.systemDir + L"\\" + d.name;
         if (Exists(p)) {
-            std::vector<unsigned char> old;
-            if (!ReadFileAll(p, old) || !WriteAtomic(Backup(t, d.name), old.data(), old.size())) { log(L"cannot back up " + p); return false; }
+            std::vector<unsigned char> data;
+            if (!ReadFileAll(p, data) || !WriteAtomic(Backup(t, d.name), data.data(), data.size())) { log(L"cannot back up " + p); return false; }
             s += L"file " + d.name + L" present\n";
         } else {
             s += L"file " + d.name + L" absent\n";
         }
     }
-    s += Exists(ConfigFile(t)) ? L"config existed\n" : L"config created\n";
-    for (auto& a : ads) s += L"key " + a.sub + L" " + Join(a.value) + L"\n";
+    if (have) s += old.configCreated ? L"config created\n" : L"config existed\n";
+    else s += Exists(ConfigFile(t)) ? L"config existed\n" : L"config created\n";
+    for (auto& a : ads) {
+        const KeyRec* rec = nullptr;
+        for (auto& k : old.keys) if (k.sub == a.sub) rec = &k;
+        bool registersOurs = false;
+        for (size_t i = 1; i < a.value.size(); ++i) if (Has(ours, a.value[i])) registersOurs = true;
+        s += L"key " + a.sub + L" " + Join(rec && registersOurs ? rec->value : a.value) + L"\n";
+    }
     if (!WriteAtomic(StateFile(t), s.data(), s.size() * sizeof(wchar_t))) { log(L"cannot write " + StateFile(t)); return false; }
+    *kept = have;
     return true;
 }
-
 // ---------------------------------------------------------------- commands
 bool Install(const Target& t, const std::vector<Payload>& dlls, const Log& log, bool* restart) {
     if (dlls.empty()) { log(L"nothing to install"); return false; }
@@ -285,8 +326,9 @@ bool Install(const Target& t, const std::vector<Payload>& dlls, const Log& log, 
     for (auto& a : ads)
         if (a.value.size() < 2) { log(L"adapter " + a.sub + L": no D3D10/11 driver registered (" + Join(a.value) + L"): nothing changed"); return false; }
 
-    if (!SaveState(t, dlls, ads, log)) { log(L"nothing changed"); return false; }
-    log(L"saved the current state to " + t.stateDir);
+    bool kept = false;
+    if (!SaveState(t, dlls, ads, log, &kept)) { log(L"nothing changed"); return false; }
+    log(kept ? L"kept the state from before the first install in " + t.stateDir : L"saved the current state to " + t.stateDir);
 
     for (auto& d : dlls) {
         const std::wstring p = t.systemDir + L"\\" + d.name;
@@ -325,26 +367,11 @@ bool Install(const Target& t, const std::vector<Payload>& dlls, const Log& log, 
 }
 
 bool Rollback(const Target& t, const Log& log, bool* restart) {
-    std::vector<unsigned char> raw;
-    if (!ReadFileAll(StateFile(t), raw)) { log(L"no saved state: nothing to roll back"); return true; }
-    const std::wstring s((const wchar_t*)raw.data(), raw.size() / sizeof(wchar_t));
-    struct FileRec { std::wstring name; bool present; };
-    struct KeyRec { std::wstring sub; std::vector<std::wstring> value; };
-    std::vector<FileRec> files;
-    std::vector<KeyRec> keys;
-    bool configCreated = false;
-    for (size_t a = 0; a < s.size();) {
-        size_t b = s.find(L'\n', a);
-        if (b == std::wstring::npos) b = s.size();
-        const std::wstring line = s.substr(a, b - a);
-        a = b + 1;
-        if (line == L"config created") { configCreated = true; continue; }
-        const size_t sp1 = line.find(L' '), sp2 = sp1 == std::wstring::npos ? sp1 : line.find(L' ', sp1 + 1);
-        if (sp2 == std::wstring::npos) continue;
-        const std::wstring kind = line.substr(0, sp1), name = line.substr(sp1 + 1, sp2 - sp1 - 1), rest = line.substr(sp2 + 1);
-        if (kind == L"file") files.push_back({ name, rest == L"present" });
-        else if (kind == L"key") keys.push_back({ name, Split(rest) });
-    }
+    State st;
+    if (!LoadState(t, st)) { log(L"no saved state: nothing to roll back"); return true; }
+    const std::vector<FileRec>& files = st.files;
+    const std::vector<KeyRec>& keys = st.keys;
+    const bool configCreated = st.configCreated;
     std::vector<std::wstring> ours;
     for (auto& f : files) ours.push_back(f.name);
     const std::vector<Adapter> before = FindAdapters(t);

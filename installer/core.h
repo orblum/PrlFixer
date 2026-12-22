@@ -37,11 +37,11 @@ using Log = std::function<void(const std::wstring&)>;
 
 Target Default();
 
-// Saves the current state to stateDir (replacing an older one), then copies the DLLs
+// Saves the current state to stateDir (an earlier install's state is kept), then copies the DLLs
 // to systemDir, registers dlls[0] and creates fix.txt. *restart: the registration
 // changed, so it takes effect after Windows restarts.
 bool Install(const Target& t, const std::vector<Payload>& dlls, const Log& log, bool* restart = nullptr);
-// Restores the state saved by the last Install and deletes it.
+// Restores the state from before the first Install and deletes it.
 bool Rollback(const Target& t, const Log& log, bool* restart = nullptr);
 void Status(const Target& t, const std::vector<std::wstring>& files, const Log& log);
 // Every Parallels adapter has `layer` as its D3D10/11 drivers.
