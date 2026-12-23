@@ -44,25 +44,22 @@ static const wchar_t* const kEn[Count] = {
     L"Takes effect when the game is started again.",
     L"usage: PrlFixer-setup [install | rollback | status]   (no argument: window)",
 };
+// Simplified Chinese, in the same order as kEn; \u escapes keep the source ASCII.
 static const wchar_t* const kZh[Count] = {
-    L"PrlFixer \u5B89\u88C5\u7A0B\u5E8F",                                   // PrlFixer 安装程序
-    L"\u72B6\u6001\uFF1A\u5DF2\u5B89\u88C5",                                 // 状态：已安装
-    L"\u72B6\u6001\uFF1A\u672A\u5B89\u88C5",                                 // 状态：未安装
-    L"\uFF08\u53EF\u56DE\u6EDA\uFF09",                                       // （可回滚）
-    L"\u5B89\u88C5",                                                         // 安装
-    L"\u56DE\u6EDA",                                                         // 回滚
-    L"\u5173\u95ED",                                                         // 关闭
-    // 安装 PrlFixer？\n\n安装前会保存当前状态，可随时回滚。
+    L"PrlFixer \u5B89\u88C5\u7A0B\u5E8F",
+    L"\u72B6\u6001\uFF1A\u5DF2\u5B89\u88C5",
+    L"\u72B6\u6001\uFF1A\u672A\u5B89\u88C5",
+    L"\uFF08\u53EF\u56DE\u6EDA\uFF09",
+    L"\u5B89\u88C5",
+    L"\u56DE\u6EDA",
+    L"\u5173\u95ED",
     L"\u5B89\u88C5 PrlFixer\uFF1F\n\n\u5B89\u88C5\u524D\u4F1A\u4FDD\u5B58\u5F53\u524D\u72B6\u6001\uFF0C\u53EF\u968F\u65F6\u56DE\u6EDA\u3002",
-    // 回滚到安装前的状态？
     L"\u56DE\u6EDA\u5230\u5B89\u88C5\u524D\u7684\u72B6\u6001\uFF1F",
-    L"\u5B89\u88C5\u5B8C\u6210\u3002",                                       // 安装完成。
-    L"\u56DE\u6EDA\u5B8C\u6210\u3002",                                       // 回滚完成。
-    // 操作未完成。\n\n可在管理员终端运行 PrlFixer-setup install（或 rollback）查看详细信息。
+    L"\u5B89\u88C5\u5B8C\u6210\u3002",
+    L"\u56DE\u6EDA\u5B8C\u6210\u3002",
     L"\u64CD\u4F5C\u672A\u5B8C\u6210\u3002\n\n\u53EF\u5728\u7BA1\u7406\u5458\u7EC8\u7AEF\u8FD0\u884C PrlFixer-setup install\uFF08\u6216 rollback\uFF09\u67E5\u770B\u8BE6\u7EC6\u4FE1\u606F\u3002",
-    L"\u9700\u8981\u91CD\u542F Windows \u624D\u80FD\u751F\u6548\u3002\n\n\u73B0\u5728\u91CD\u542F\u5417\uFF1F",   // 需要重启 Windows 才能生效。\n\n现在重启吗？
-    L"\u91CD\u65B0\u542F\u52A8\u6E38\u620F\u540E\u751F\u6548\u3002",         // 重新启动游戏后生效。
-    // 用法：PrlFixer-setup [install | rollback | status]（不带参数：打开窗口）
+    L"\u9700\u8981\u91CD\u542F Windows \u624D\u80FD\u751F\u6548\u3002\n\n\u73B0\u5728\u91CD\u542F\u5417\uFF1F",
+    L"\u91CD\u65B0\u542F\u52A8\u6E38\u620F\u540E\u751F\u6548\u3002",
     L"\u7528\u6CD5\uFF1APrlFixer-setup [install | rollback | status]\uFF08\u4E0D\u5E26\u53C2\u6570\uFF1A\u6253\u5F00\u7A97\u53E3\uFF09",
 };
 static const wchar_t* T(Text id) {

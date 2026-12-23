@@ -1,10 +1,8 @@
 # PrlFixer
 
-**Fixes for Genshin Impact on Parallels Desktop (Apple silicon)**
-
 English | [简体中文](README.zh-CN.md)
 
-### You can now run Genshin Impact and Genshin Impact Cloud in a Parallels virtual machine.
+### You can now run Genshin Impact and Genshin Impact Cloud in a Parallels Desktop virtual machine (Apple silicon).
 
 ![Genshin Impact running in a Parallels virtual machine](docs/local.png)
 
@@ -22,12 +20,12 @@ This project fixes the following problems of Genshin Impact in a Parallels Windo
 The project places a proxy DLL between the D3D runtime and the Parallels graphics driver. It does not modify the files of the game or of Parallels, and does not inject code into the game process, to reduce the risk of account issues.
 
 > [!WARNING]
-> **Experimental**: tested only on Parallels Desktop 17 (Parallels Tools 17.1.7). The project changes the DLLs that the graphics adapter registers in the registry; use it in a new virtual machine first so that an existing system is not affected.
+> **Experimental**: tested only on Parallels Desktop 17 (Parallels Tools 17.1.7). The project reassigns the UMD of the graphics adapter in the registry, so please use it in a new virtual machine first to keep an existing system unaffected.
 >
-> The project does not guarantee the safety of game accounts; any risk is borne by the user.
+> The project does not guarantee the safety of game accounts and accepts no liability for any resulting risk.
 
 > [!NOTE]
-> Unofficial project, not affiliated with HoYoverse (miHoYo) or Parallels. "Genshin Impact" and "Parallels" are trademarks of their respective owners and are used here only to identify what this project works with.
+> Unofficial project. "Genshin Impact" and "Parallels" are trademarks of their respective owners and are used here only to identify what this project works with.
 
 ## Components
 

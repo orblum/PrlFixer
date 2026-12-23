@@ -1,10 +1,8 @@
 # PrlFixer
 
-**Fixes for Genshin Impact on Parallels Desktop (Apple silicon)**
-
 [English](README.md) | 简体中文
 
-### 现在，你可以在 Parallels 虚拟机中运行原神和云原神。
+### 现在，你可以在 Parallels Desktop 虚拟机中运行原神和云原神（Apple silicon）。
 
 ![原神在 Parallels 虚拟机中运行](docs/local.png)
 
@@ -22,12 +20,12 @@
 本项目在 D3D 运行时与 Parallels 显卡驱动之间加入一个代理 DLL，不修改游戏及 Parallels 的文件，也不向游戏进程注入代码，以降低触发账号异常的风险。
 
 > [!WARNING]
-> **实验性项目**：仅在 Parallels Desktop 17（Parallels Tools 17.1.7）上完成测试。本项目会修改显卡在注册表中登记的 DLL，建议先在新建的虚拟机中使用，以免影响现有系统。
+> **实验性项目**：仅在 Parallels Desktop 17（Parallels Tools 17.1.7）上完成测试。本项目会在注册表中重新指定显卡的 UMD，因此请先在新建的虚拟机中使用，以免影响现有系统。
 >
-> 本项目不保证游戏账号的安全，由此产生的风险由使用者自行承担。
+> 本项目不保证游戏账号的安全，也不承担由此产生的风险。
 
 > [!NOTE]
-> 非官方项目，与 HoYoverse（米哈游）和 Parallels 无关。“原神 / Genshin Impact”和“Parallels”是各自所有者的商标，本文仅用于指明本项目的适用对象。
+> 非官方项目。“原神 / Genshin Impact”和“Parallels”是各自所有者的商标，本文仅用于指明本项目的适用对象。
 
 ## 组成
 
